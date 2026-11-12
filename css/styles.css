@@ -589,3 +589,6 @@ body.electron .titlebar .chip, body.electron .winbtns span{-webkit-app-region:no
   -webkit-background-clip:text; background-clip:text; color:transparent}
 /* el libro que se arrastra cuelga de <body>: que no lo oculte la regla de la v19 */
 body > .drag-ghost{display:block !important}
+/* Mi cuenta en la nube: archivos por subir */
+.sync-pend{margin:8px 0; padding:8px 12px; border-radius:10px; background:#FFF6E5; box-shadow:0 0 0 1px var(--gold-light); font-size:13px; line-height:1.5}
+.sync-pend ul{margin:4px 0 0 18px}
