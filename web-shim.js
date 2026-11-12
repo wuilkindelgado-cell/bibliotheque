@@ -33,7 +33,9 @@
     window.SpeechSynthesisUtterance=function(text){ this.text=String(text||''); this.lang='es-ES'; this.rate=1; this.pitch=1; this.voice=null; this.onend=null; this.onstart=null; this.onerror=null; };
     window.speechSynthesis={
       speaking:false, paused:false, pending:false,
-      speak(u){ const id='u'+(++n); done[id]=u; if(!AND.ttsSpeak(id, u.text, (u.voice&&u.voice.lang)||u.lang||'es-ES', u.rate||1)){ delete done[id]; if(u.onerror) u.onerror({error:'synthesis-failed'}); } },
+      speak(u){ const id='u'+(++n); done[id]=u; if(!AND.ttsSpeak(id, u.text, (u.voice&&u.voice.lang)||u.lang||'es-ES', u.rate||1)){ delete done[id];
+        if(!window.__bibNoVoz){ window.__bibNoVoz=1; setTimeout(()=>{ try{ toast('«🔊 Tu teléfono no tiene voz para leer en voz alta: instala «Servicios de voz de Google» desde Play Store»'); }catch(e){} }, 300); }
+        if(u.onerror) u.onerror({error:'synthesis-failed'}); if(u.onend) setTimeout(()=>u.onend({type:'end'}), 0); } },
       cancel(){ Object.keys(done).forEach(k=>delete done[k]); AND.ttsStop(); },
       pause(){ this.cancel(); }, resume(){},
       getVoices(){ return [{name:'Voz del teléfono', lang:'es-ES', localService:true, default:true, voiceURI:'android'}]; },

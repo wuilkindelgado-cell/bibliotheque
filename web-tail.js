@@ -107,6 +107,7 @@ if(TOUCH){
   const _toastT=toast; toast=function(h){ return _toastT(touchText(h)); };
   const _saidT=buddySay; buddySay=function(h, ms){ return _saidT(touchText(h), ms); };
   TUT.forEach(s=>s.t=touchText(s.t));
+  const svh=document.querySelector('.sv-hint'); if(svh) svh.textContent='toca para volver al salón ✨';
   const _tdmT=toggleDecorMode; toggleDecorMode=function(){ const r=_tdmT.apply(this, arguments);
     const l=document.querySelector('#decorPalette .dp-head .lbl'); if(l) l.textContent=touchText(l.textContent); return r; };
 }
