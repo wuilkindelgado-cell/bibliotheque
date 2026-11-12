@@ -104,6 +104,8 @@ function syncFileName(k){
   return k==='portrait' ? 'tu retrato' : k;
 }
 
+function syncDevice(){ return window.bibWeb ? (bibWeb.android ? 'Android' : bibWeb.isIOS ? 'iPhone' : 'navegador') : 'PC'; }
+
 /* ---------- GitHub ---------- */
 async function gh(path, o={}){
   const h={Authorization:'Bearer '+SYNC.cfg.token, Accept:o.accept||'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28'};
@@ -253,7 +255,7 @@ async function syncOnce(){
   if(entries.length){
     const baseTree=rem.tree || (await gh(R+'/git/commits/'+rem.head)).tree.sha;
     const tree=await gh(R+'/git/trees', {method:'POST', body:{base_tree:baseTree, tree:entries}});
-    const who=(state.name||'Salón')+' · '+(window.bibWeb?'iPhone':'PC');
+    const who=(state.name||'Salón')+' · '+syncDevice();
     const cm=await gh(R+'/git/commits', {method:'POST', body:{message:'Sincronización desde '+who, tree:tree.sha, parents:[rem.head]}});
     try{ await gh(R+'/git/refs/heads/'+syncBranch(), {method:'PATCH', body:{sha:cm.sha, force:false}}); }
     catch(e){ if(e.status===422) return false; throw e; }       /* la nube cambió mientras tanto: otra vuelta */
@@ -378,7 +380,7 @@ async function syncDetails(){
   const keys=new Set(await idbAllKeys('files')), cloud=SYNC.base ? SYNC.base.files : {};
   const books=all.filter(b=>b.hasPdf).map(b=>{ const k='f_'+b.id+'_pdf'; return esc(b.t)+': '+(cloud[k]?'☁️ en la nube':'❌ no está en la nube')+' · '+(keys.has(k)?'📱 aquí':'— no está aquí'); });
   const html='<div style="text-align:left; font-size:13px; line-height:1.5">'
-    +'<b>Dispositivo:</b> '+(window.bibWeb?'iPhone':'PC')+'<br>'
+    +'<b>Dispositivo:</b> '+syncDevice()+'<br>'
     +'<b>Salón:</b> '+esc(SYNC.cfg?SYNC.cfg.repo.split('/')[1]:'(sin sesión)')+' · por subir: '+(SYNC.pending||[]).length+' · marcados: '+SYNC.dirty.size+'<br>'
     +'<b>Libros:</b><br>'+(books.join('<br>')||'—')+'<br><br><b>Últimas sincronizaciones:</b><br>'
     +(SYNC.log||[]).slice(0,15).map(x=>(x.ok?'✅ ':'⚠️ ')+new Date(x.t).toLocaleString('es-PE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' — '+esc(x.msg)).join('<br>')

@@ -72,6 +72,7 @@ openCode=function(k, artNum){
 /* ---------- escritos a PDF: la hoja de impresión del iPhone permite guardarlo como PDF ---------- */
 exportPdf=async function(){
   if(!lawDoc) return; docChanged(); lawDoc.html=document.getElementById('lawEditor').innerHTML;
+  if(window.BibAndroid){ BibAndroid.printHtml(docHtmlForPrint(lawDoc), lawDoc.title||'Escrito'); toast('«En la hoja de impresión elige «Guardar como PDF» 📄»'); return; }
   let f=document.getElementById('printFrame');
   if(!f){ f=document.createElement('iframe'); f.id='printFrame'; f.style.cssText='position:fixed; width:0; height:0; border:0; right:0; bottom:0'; document.querySelector('.win').appendChild(f); }
   f.srcdoc=docHtmlForPrint(lawDoc).replace('<head>','<head><title>'+esc(lawDoc.title)+'</title>');
@@ -147,3 +148,17 @@ showTutStep=function(){ const r=_stsW.apply(this, arguments); if(tutStep>=TUT.le
   }, {passive:false});
   document.addEventListener('touchend', ()=>{ if(pin){ pin=null; scheduleSave(); } }, {passive:true});
 })();
+
+/* ---------- botón «atrás» de Android: cierra lo abierto, luego vuelve a la biblioteca ---------- */
+window.bibBack=function(){
+  const win=document.querySelector('.win');
+  const ov=[...document.querySelectorAll('#syncAskOv.show, .ficha-overlay.show, #gsOv.show, #celebOv.show')].filter(o=>o.id!=='lockOv').pop();
+  if(ov){ ov.classList.remove('show'); return true; }
+  if(document.getElementById('tutOv').classList.contains('show')){ tutSkip(); return true; }
+  if(win.classList.contains('side-open')){ sideOpen(false); return true; }
+  if(typeof decorMode!=='undefined' && decorMode){ toggleDecorMode(); return true; }
+  const cur=document.querySelector('.view.active');
+  if(cur && cur.id==='v-law' && typeof lawTabNow!=='undefined' && (lawTabNow==='visor' || lawTabNow==='editor')){ lawTab(lawTabNow==='visor'?'codigos':'escritos'); return true; }
+  if(cur && cur.id!=='v-library' && cur.id!=='v-welcome'){ show('v-library'); return true; }
+  return false;
+};
